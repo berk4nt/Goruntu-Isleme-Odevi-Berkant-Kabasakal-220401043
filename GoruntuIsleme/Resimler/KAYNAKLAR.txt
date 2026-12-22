@@ -1,0 +1,39 @@
+ÖRNEK FOTOĞRAFLARIN KAYNAKLARI VE LİSANSLARI
+
+Programdaki örnek fotoğraflar serbest lisanslı ya da kamu malı (public domain) görsellerdir.
+Hepsi programa uyacak şekilde küçültüldü ya da kırpıldı; ceviz, fındık ve madeni paralar
+fotoğraflarından kesilerek W8 sahnelerinde kullanıldı.
+
+Dosya          Konu                         Kaynak / Yazar                                         Lisans
+-------------  ---------------------------  -----------------------------------------------------  ----------------------
+manzara.jpg    İskoçya'da dağ gölü          Wikimedia Commons, "A small loch in the saddle         CC BY-SA 4.0
+                                            between Beinn an Dothaidh and Beinn Dorain,
+                                            Scotland 01.jpg" – Michal Klajban
+yuz.jpg        Astronot Eileen Collins      NASA (scikit-image "astronaut" test resmi)             Kamu malı
+kamera.png     Fotoğrafçı (gri)             scikit-image "camera" – Lav Varshney                   CC0
+kahve.jpg      Kahve fincanı                scikit-image "coffee" – Rachel Michetti                CC0
+kedi.jpg       Kedi                         scikit-image "chelsea" – Stefan van der Walt           CC0
+paralar.png    Madeni paralar (gri)         scikit-image "coins" – Brooklyn Museum koleksiyonu      Bilinen telif kısıtı yok
+tugla.png      Tuğla duvar                  scikit-image "brick" – CC0Textures (Bricks25)          CC0
+tabela.jpg     Satranç tahtası (eğik)       Wikimedia Commons, "A game of chess.jpg" – Asterisken  CC BY-SA 4.0
+levha.jpg      Yol tabelası (Basedow)       Wikimedia Commons, "Basedow Ortshinweistafel           Free Art License
+                                            Zeichen 385.jpg" – Alchemist-hp (www.pse-mendelejew.de)
+karanlik.jpg   Az pozlanmış ağaç fotoğrafı  Wikimedia Commons, "Photo of a tree as overexposed -   CC0
+                                            normal - underexposed.jpg" – W.carter (alttaki kare)
+celik.jpg      Çelik kafes köprü            Wikimedia Commons, "Ayala steel truss bridge (1).jpg"  CC BY-SA 4.0
+                                            – Higad Rail Fan
+kisi.jpg       Yeşil perde önünde kişi      Wikimedia Commons, "Marc Weigert testing the           CC BY-SA 4.0
+                                            Panavision Genesis camera.jpg" – Beyondthesea
+ceviz.png      Ceviz (kesilmiş)             Wikimedia Commons, "3 walnuts.jpg" – J.Dncsn           CC BY-SA 3.0
+findik.png     Fındık (kesilmiş)            Wikimedia Commons, "20130128 Hazelnut.jpg"             CC BY-SA 3.0
+                                            – TonyTheTiger
+kr25o/kr25r    25 kuruş (yazı / tura)       T.C. Merkez Bankası (Wikimedia Commons,                Kamu malı
+kr50o/kr50r    50 kuruş (yazı / tura)       "25kr obverse.png" vb. dosyalar)
+tl1o/tl1r      1 lira (yazı / tura)
+
+CC BY-SA lisanslı görsellerin değiştirilmiş hâlleri de aynı lisansla paylaşılır.
+Lisans metinleri: https://creativecommons.org/licenses/
+Wikimedia Commons dosya sayfası: https://commons.wikimedia.org/wiki/File:<dosya adı>
+
+Kodla üretilen test desenleri (şekiller, ızgara, renk spektrumu) ve W9 hareketli sahneleri
+programın kendi çizimidir.
