@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -157,8 +157,9 @@ namespace GoruntuIsleme.Odevler.W8
         {
             int W = img.Genislik, H = img.Yukseklik; double r = 0, g = 0, b = 0; int n = 0;
             Action<int, int> ekle = (x, y) => { int p = img.Piksel[y * W + x]; r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255; n++; };
-            for (int x = 0; x < W; x += 2) for (int y = 0; y < 6; y++) ekle(x, y);
-            for (int y = 0; y < H * 0.6; y += 2) for (int x = 0; x < 6; x++) { ekle(x, y); ekle(W - 1 - x, y); }
+            int ky = Math.Min(6, H), kx = Math.Min(6, W);   // çok küçük resimlerde kenar şeridi resmi aşmasın
+            for (int x = 0; x < W; x += 2) for (int y = 0; y < ky; y++) ekle(x, y);
+            for (int y = 0; y < H * 0.6; y += 2) for (int x = 0; x < kx; x++) { ekle(x, y); ekle(W - 1 - x, y); }
             return Color.FromArgb((int)(r / n), (int)(g / n), (int)(b / n));
         }
 
