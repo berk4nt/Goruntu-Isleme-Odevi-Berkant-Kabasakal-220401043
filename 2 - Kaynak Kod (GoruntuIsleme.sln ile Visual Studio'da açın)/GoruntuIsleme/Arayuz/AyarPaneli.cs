@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -68,7 +68,8 @@ namespace GoruntuIsleme.Arayuz
                 AutoSize = false,
                 Height = 18,
                 Margin = new Padding(0, 4, 0, 0),
-                Font = kalin ? new Font(Font, FontStyle.Bold) : Font,
+                Font = kalin ? Tema.Baslik : Tema.YaziKalin,
+                ForeColor = Tema.Metin,
             });
         }
 
@@ -78,7 +79,7 @@ namespace GoruntuIsleme.Arayuz
         /// <summary>Gri, çok satırlı açıklama notu.</summary>
         public Label Not(string metin)
         {
-            var l = Ekle(new Label { Text = metin, AutoSize = false, Tag = "not", ForeColor = Color.FromArgb(0x77, 0x73, 0x6b) });
+            var l = Ekle(new Label { Text = metin, AutoSize = false, Tag = "not", ForeColor = Tema.Ikincil });
             NotYuksekligi(l);
             return l;
         }
@@ -168,12 +169,13 @@ namespace GoruntuIsleme.Arayuz
         /// <summary>Yan yana iki ya da daha çok düğme.</summary>
         public void Dugmeler(params Tuple<string, Action>[] dugmeler)
         {
-            var satir = Ekle(new TableLayoutPanel { Height = 30, ColumnCount = dugmeler.Length, RowCount = 1, Margin = new Padding(0, 0, 0, 6) });
+            var satir = Ekle(new TableLayoutPanel { Height = 34, ColumnCount = dugmeler.Length, RowCount = 1, Margin = new Padding(0, 2, 0, 6) });
             for (int i = 0; i < dugmeler.Length; i++)
             {
                 satir.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / dugmeler.Length));
                 var d = dugmeler[i];
-                var b = new Button { Text = d.Item1, Dock = DockStyle.Fill, Margin = new Padding(i == 0 ? 0 : 2, 0, i == dugmeler.Length - 1 ? 0 : 2, 0) };
+                var b = new Button { Text = d.Item1, Dock = DockStyle.Fill, Margin = new Padding(i == 0 ? 0 : 3, 0, i == dugmeler.Length - 1 ? 0 : 3, 0) };
+                Tema.DugmeStili(b);
                 b.Click += (s, e) => { d.Item2(); Bildir(); };
                 satir.Controls.Add(b, i, 0);
             }
@@ -181,7 +183,9 @@ namespace GoruntuIsleme.Arayuz
 
         public Button Dugme(string metin, Action eylem)
         {
-            var b = Ekle(new Button { Text = metin, Height = 28 });
+            var b = Ekle(new Button { Text = metin, Height = 34 });
+            b.Margin = new Padding(0, 2, 0, 6);
+            Tema.DugmeStili(b);
             b.Click += (s, e) => { eylem(); Bildir(); };
             return b;
         }

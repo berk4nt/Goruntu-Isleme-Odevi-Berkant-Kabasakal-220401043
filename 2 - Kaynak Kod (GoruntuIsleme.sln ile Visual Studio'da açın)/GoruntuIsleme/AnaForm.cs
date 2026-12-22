@@ -22,34 +22,33 @@ namespace GoruntuIsleme
     public sealed class AnaForm : Form
     {
         static readonly string[,] Ogrenciler = { { "Berkant Kabasakal", "220401043" }, { "Batuhan Mert Duyar", "220401031" } };
-        static readonly Color Zemin = Color.FromArgb(0xF4, 0xF1, 0xEA);
-        static readonly Color Vurgu = Color.FromArgb(0x5B, 0x3F, 0x8C);
-        static readonly Color Ikincil = Color.FromArgb(0x77, 0x73, 0x6B);
+        static readonly Color Zemin = Tema.Zemin;
+        static readonly Color Vurgu = Tema.Vurgu;
+        static readonly Color Ikincil = Tema.Ikincil;
         const int AzamiKenar = 1600;
 
         readonly MenuStrip menu = new MenuStrip();
-        readonly ToolStrip arac = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 2, 6, 2) };
+        readonly ToolStrip arac = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(10, 6, 10, 6), AutoSize = false, Height = 48, ImageScalingSize = new Size(16, 16) };
         readonly StatusStrip durum = new StatusStrip();
         readonly ToolStripStatusLabel durumMesaj = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
         readonly ToolStripStatusLabel durumPiksel = new ToolStripStatusLabel { AutoSize = false, Width = 280, TextAlign = ContentAlignment.MiddleLeft };
         readonly ToolStripStatusLabel durumSure = new ToolStripStatusLabel { AutoSize = false, Width = 110 };
-        readonly ToolStripLabel aracOdev = new ToolStripLabel { ForeColor = Vurgu, Font = new Font("Segoe UI", 9, FontStyle.Bold) };
-        readonly ToolStripLabel aracIlerleme = new ToolStripLabel { Alignment = ToolStripItemAlignment.Right, ForeColor = Ikincil };
+        readonly ToolStripLabel aracOdev = new ToolStripLabel { ForeColor = Tema.Metin, Font = Tema.YaziKalin, Tag = "etiket", Padding = new Padding(10, 0, 10, 0), Margin = new Padding(6, 0, 0, 0) };
+        readonly ToolStripLabel aracIlerleme = new ToolStripLabel { Alignment = ToolStripItemAlignment.Right, ForeColor = Tema.Ikincil };
 
-        readonly TabControl sekmeler = new TabControl { Dock = DockStyle.Fill };
+        readonly TabControl sekmeler = new SayfaKutusu { Dock = DockStyle.Fill };
         readonly TabPage sekmeGorev = new TabPage("Görev");
         readonly TabPage sekmeAyar = new TabPage("Ayarlar");
         readonly TabPage sekmeAciklama = new TabPage("Açıklama");
         readonly RichTextBox gorevKutusu = MetinKutusu();
         readonly RichTextBox aciklamaKutusu = MetinKutusu();
-        readonly AyarPaneli ayarPaneli = new AyarPaneli { Dock = DockStyle.Fill, BackColor = Color.White };
+        readonly AyarPaneli ayarPaneli = new AyarPaneli { Dock = DockStyle.Fill, BackColor = Tema.Kart };
 
         readonly ResimKutusu girisKutusu = new ResimKutusu();
         readonly ResimKutusu cikisKutusu = new ResimKutusu();
-        readonly Label girisBaslik = Baslik("Giriş resmi");
-        readonly Label cikisBaslik = Baslik("Çıkış resmi");
-        readonly FlowLayoutPanel kucukResimler = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = false, BackColor = Color.White, Padding = new Padding(4) };
-        readonly TextBox bilgiKutusu = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, WordWrap = false, ScrollBars = ScrollBars.Both, Font = new Font("Consolas", 9), BackColor = Color.White, BorderStyle = BorderStyle.None };
+        Label girisBaslik, cikisBaslik;
+        readonly FlowLayoutPanel kucukResimler = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = false, BackColor = Tema.Kart, Padding = new Padding(6, 4, 6, 4) };
+        readonly TextBox bilgiKutusu = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, WordWrap = false, ScrollBars = ScrollBars.Both, Font = new Font("Consolas", 9), BackColor = Tema.Kart, ForeColor = Tema.Metin, BorderStyle = BorderStyle.None };
 
         readonly Timer gecikme = new Timer { Interval = 120 };
         TableLayoutPanel resimler;
@@ -72,6 +71,13 @@ namespace GoruntuIsleme
             KeyPreview = true;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
+            ForeColor = Tema.Metin;
+            var cizici = new TemaCizici();
+            menu.Renderer = cizici; arac.Renderer = cizici; durum.Renderer = cizici;
+            menu.Padding = new Padding(8, 4, 0, 4);
+            menu.Font = new Font("Segoe UI", 9.5f);
+            durum.SizingGrip = false;
+            durumMesaj.ForeColor = durumPiksel.ForeColor = durumSure.ForeColor = Tema.Ikincil;
             MenuyuKur();
             AracCubugunuKur();
             durum.Items.AddRange(new ToolStripItem[] { durumMesaj, durumPiksel, durumSure });
@@ -168,6 +174,9 @@ namespace GoruntuIsleme
             dosya.DropDownItems.Add(new ToolStripMenuItem("Çı&kış", null, (s, e) => Close(), Keys.Alt | Keys.F4));
             menu.Items.Add(dosya);
 
+            // Başlangıç ekranı (hazırlayanlar, kullanım, haftalar) haftaların hemen önünde tek tıkla açılır
+            menu.Items.Add(new ToolStripMenuItem("Ana Sayfa", Tema.Ikon('\uE80F', Tema.KoyuMetin), (s, e) => KarsilamaGoster()) { ToolTipText = "Hazırlayanlar, kullanım ve haftaların listesi" });
+
             foreach (var h in Katalog.Haftalar)
             {
                 var hm = new ToolStripMenuItem("Hafta " + h.No);
@@ -185,7 +194,6 @@ namespace GoruntuIsleme
             }
 
             var yardim = new ToolStripMenuItem("&Yardım");
-            yardim.DropDownItems.Add("Başlangıç ekranı", null, (s, e) => KarsilamaGoster());
             yardim.DropDownItems.Add("Örnek fotoğrafların kaynakları", null, (s, e) => KaynaklariGoster());
             yardim.DropDownItems.Add("Hakkında", null, (s, e) => Hakkinda());
             menu.Items.Add(yardim);
@@ -194,14 +202,29 @@ namespace GoruntuIsleme
 
         void AracCubugunuKur()
         {
-            arac.Items.Add(new ToolStripButton("Resim Aç", null, (s, e) => ResimAc()) { ToolTipText = "Bilgisayardan resim yükle (Ctrl+O)" });
-            arac.Items.Add(new ToolStripButton("Kaydet", null, (s, e) => CikisiKaydet()) { ToolTipText = "Gösterilen çıkış resmini kaydet (Ctrl+S)" });
-            arac.Items.Add(new ToolStripButton("Çıkışı Girişe Aktar", null, (s, e) => CikisiGiriseAktar()) { ToolTipText = "Çıkış resmini yeni giriş yap; işlemleri art arda uygulamak için (Ctrl+T)" });
-            arac.Items.Add(new ToolStripSeparator());
-            arac.Items.Add(new ToolStripButton("Uygula (F5)", null, (s, e) => Calistir()) { ToolTipText = "Seçili ödevi yeniden çalıştır" });
-            arac.Items.Add(new ToolStripSeparator());
+            arac.Items.Add(AracDugmesi("Resim Aç", '\uE8E5', "Bilgisayardan resim yükle (Ctrl+O)", ResimAc));
+            arac.Items.Add(AracDugmesi("Kaydet", '\uE74E', "Gösterilen çıkış resmini kaydet (Ctrl+S)", CikisiKaydet));
+            arac.Items.Add(AracDugmesi("Çıkışı Girişe Aktar", '\uE72A', "Çıkış resmini yeni giriş yap; işlemleri art arda uygulamak için (Ctrl+T)", CikisiGiriseAktar));
+            arac.Items.Add(new ToolStripSeparator { Margin = new Padding(6, 0, 6, 0) });
+            arac.Items.Add(AracDugmesi("Uygula (F5)", '\uE768', "Seçili ödevi yeniden çalıştır", Calistir, true));
+            arac.Items.Add(new ToolStripSeparator { Margin = new Padding(6, 0, 2, 0) });
             arac.Items.Add(aracOdev);
             arac.Items.Add(aracIlerleme);
+        }
+
+        static ToolStripButton AracDugmesi(string metin, char ikon, string ipucu, Action eylem, bool birincil = false)
+        {
+            var b = new ToolStripButton(metin, Tema.Ikon(ikon, birincil ? Color.White : Tema.Vurgu), (s, e) => eylem())
+            {
+                ToolTipText = ipucu,
+                DisplayStyle = ToolStripItemDisplayStyle.ImageAndText,
+                TextImageRelation = TextImageRelation.ImageBeforeText,
+                Font = Tema.YaziKalin,
+                Padding = new Padding(10, 4, 12, 4),
+                Margin = new Padding(0, 0, 8, 0),
+                Tag = birincil ? "birincil" : null,
+            };
+            return b;
         }
 
         void GovdeyiKur()
@@ -209,28 +232,32 @@ namespace GoruntuIsleme
             sekmeGorev.Controls.Add(gorevKutusu);
             sekmeAyar.Controls.Add(ayarPaneli);
             sekmeAciklama.Controls.Add(aciklamaKutusu);
-            foreach (var p in new[] { sekmeGorev, sekmeAyar, sekmeAciklama }) { p.Padding = new Padding(6); p.BackColor = Color.White; }
+            foreach (var p in new[] { sekmeGorev, sekmeAyar, sekmeAciklama }) { p.Padding = new Padding(10, 8, 6, 8); p.BackColor = Tema.Kart; }
             sekmeler.TabPages.AddRange(new[] { sekmeGorev, sekmeAyar, sekmeAciklama });
 
-            var ana = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, BackColor = Zemin };
-            ana.Panel1.Padding = new Padding(8, 8, 4, 8);
-            ana.Panel1.Controls.Add(sekmeler);
+            var ana = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, BackColor = Zemin, SplitterWidth = 6 };
+            ana.Panel1.Padding = new Padding(10, 4, 2, 10);
+            var solKart = new Kart(null, sekmeler, 1);
+            ana.Panel1.Controls.Add(solKart);
+            ana.Panel1.Controls.Add(new SekmeSecici(sekmeler));
 
-            resimler = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+            var girisKart = new Kart("Giriş resmi", girisKutusu, 6);
+            var cikisKart = new Kart("Çıkış resmi", cikisKutusu, 6);
+            girisBaslik = girisKart.BaslikEtiketi; cikisBaslik = cikisKart.BaslikEtiketi;
+            girisKart.Margin = new Padding(0, 0, 5, 0); cikisKart.Margin = new Padding(5, 0, 0, 0);
+            resimler = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(0, 10, 0, 0) };
             resimler.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             resimler.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            resimler.Controls.Add(Cerceve(girisKutusu, girisBaslik), 0, 0);
-            resimler.Controls.Add(Cerceve(cikisKutusu, cikisBaslik), 1, 0);
+            resimler.Controls.Add(girisKart, 0, 0);
+            resimler.Controls.Add(cikisKart, 1, 0);
 
-            var alt = new SplitContainer { Dock = DockStyle.Bottom, Height = 170, FixedPanel = FixedPanel.Panel2 };
-            alt.Panel1.Controls.Add(kucukResimler);
-            alt.Panel1.Controls.Add(Baslik("Çıkışlar (büyütmek için tıklayın)"));
-            var bilgiCerceve = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(6) };
-            bilgiCerceve.Controls.Add(bilgiKutusu);
-            alt.Panel2.Controls.Add(bilgiCerceve);
-            alt.Panel2.Controls.Add(Baslik("Sonuç bilgisi"));
+            var alt = new SplitContainer { Dock = DockStyle.Bottom, Height = 186, FixedPanel = FixedPanel.Panel2, SplitterWidth = 10, BackColor = Zemin };
+            alt.Panel1.Padding = new Padding(0, 10, 0, 0);
+            alt.Panel2.Padding = new Padding(0, 10, 0, 0);
+            alt.Panel1.Controls.Add(new Kart("Çıkışlar  ·  büyütmek için tıklayın", kucukResimler, 0));
+            alt.Panel2.Controls.Add(new Kart("Sonuç bilgisi", bilgiKutusu, 8));
 
-            ana.Panel2.Padding = new Padding(4, 8, 8, 8);
+            ana.Panel2.Padding = new Padding(4, 4, 10, 10);
             ana.Panel2.Controls.Add(resimler);
             ana.Panel2.Controls.Add(alt);
 
@@ -241,17 +268,9 @@ namespace GoruntuIsleme
 
             Load += (s, e) =>
             {
-                ana.SplitterDistance = 360;
+                ana.SplitterDistance = 370;
                 alt.SplitterDistance = Math.Max(200, alt.Width - 500);
             };
-        }
-
-        static Control Cerceve(ResimKutusu kutu, Label baslik)
-        {
-            var p = new Panel { Dock = DockStyle.Fill, Padding = new Padding(4, 0, 4, 6) };
-            p.Controls.Add(kutu);
-            p.Controls.Add(baslik);
-            return p;
         }
 
         // ───────────────────────────── Ödev seçimi ve çalıştırma ─────────────────────────────
@@ -416,9 +435,9 @@ namespace GoruntuIsleme
 
         Control KucukResim(int i)
         {
-            var p = new Panel { Width = 132, Height = 112, Margin = new Padding(3), Padding = new Padding(3), Tag = i, Cursor = Cursors.Hand };
-            var r = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, Image = sonuclar[i].Resim, BackColor = Color.FromArgb(0xE9, 0xE5, 0xDC), Cursor = Cursors.Hand };
-            var l = new Label { Dock = DockStyle.Bottom, Height = 30, Text = sonuclar[i].Baslik, TextAlign = ContentAlignment.TopCenter, Font = new Font("Segoe UI", 8), Cursor = Cursors.Hand };
+            var p = new Panel { Width = 136, Height = 114, Margin = new Padding(3), Padding = new Padding(3), Tag = i, Cursor = Cursors.Hand };
+            var r = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, Image = sonuclar[i].Resim, BackColor = Tema.ResimZemin, Cursor = Cursors.Hand };
+            var l = new Label { Dock = DockStyle.Bottom, Height = 30, Text = sonuclar[i].Baslik, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 8), Cursor = Cursors.Hand, AutoEllipsis = true };
             p.Controls.Add(r);
             p.Controls.Add(l);
             EventHandler tik = (s, e) => SonucSec(i);
@@ -429,8 +448,8 @@ namespace GoruntuIsleme
         void SonucSec(int i)
         {
             seciliSonuc = i;
-            foreach (Control c in kucukResimler.Controls) c.BackColor = (int)c.Tag == i ? Vurgu : Color.White;
-            foreach (Control c in kucukResimler.Controls) foreach (Control a in c.Controls) if (a is Label) a.ForeColor = (int)c.Tag == i ? Color.White : Color.Black;
+            foreach (Control c in kucukResimler.Controls) c.BackColor = (int)c.Tag == i ? Vurgu : Tema.Kenar;
+            foreach (Control c in kucukResimler.Controls) foreach (Control a in c.Controls) if (a is Label) { a.ForeColor = (int)c.Tag == i ? Color.White : Tema.Metin; a.BackColor = (int)c.Tag == i ? Vurgu : Tema.Kart; }
             if (i < sonuclar.Length)
             {
                 cikisKutusu.Image = sonuclar[i].Resim;

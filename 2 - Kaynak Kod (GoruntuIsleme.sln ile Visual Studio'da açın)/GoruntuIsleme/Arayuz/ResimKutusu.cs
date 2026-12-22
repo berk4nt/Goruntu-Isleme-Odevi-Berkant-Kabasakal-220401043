@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -13,7 +13,7 @@ namespace GoruntuIsleme.Arayuz
         public ResimKutusu()
         {
             SizeMode = PictureBoxSizeMode.Zoom;
-            BackColor = Color.FromArgb(0xE9, 0xE5, 0xDC);
+            BackColor = Tema.ResimZemin;
             Dock = DockStyle.Fill;
         }
 
